@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ObserveIQ — AI Monitoring Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0e1a;
+      --surface:  #111827;
+      --card:     #161d2e;
+      --border:   #1e2d45;
+      --cyan:     #00d4ff;
+      --green:    #00e676;
+      --amber:    #ffab00;
+      --red:      #ff3d5a;
+      --muted:    #4a6080;
+      --text:     #c9d8e8;
+      --heading:  #e8f0fa;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0a0e1a, #111827, #1e293b);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Login View ─────────────────────────────────────────── */
+    .login-view {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2, #ff6b6b);
+      background-size: 400% 400%;
+      animation: gradientBG 10s ease infinite;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .login-card {
+      width: 380px;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      border-radius: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .login-logo {
+      font-size: 32px;
+      color: white;
+      margin-bottom: 10px;    
+    }
+
+    .login-title {
+      font-size: 28px;
+      color: white;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .login-subtitle {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: white;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 5px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-size: 16px;
+    }
+
+    .form-group input::placeholder {
+      color: #eee;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: white;
+      color: #764ba2;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .login-error {
+      color: #ff3d5a;
+      font-size: 13px;
+      margin-top: 10px;
+      text-align: center;
+      display: none;
+      font-weight: bold;
+    }
+
+    .login-hint {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.7);
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    /* ── Dashboard View ─────────────────────────────────────── */
+    .dashboard-view {
+      display: none; 
+      padding: 20px 24px;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-size: 30px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #00d4ff, #00e676);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tick-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 13px;
+    }
+
+    .btn-action {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      border-color: var(--muted);
+    }
+
+    #pauseBtn.paused {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: #ffab0018;
+    }
+
+    #backBtn {
+      border-color: var(--red);
+      color: var(--red);
+      background: #ff3d5a10;
+    }
+
+    #backBtn:hover {
+      background: #ff3d5a25;
+    }
+
+    /* ── KPI Strip ────────────────────────────────────────── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      transition: 0.3s;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 20px rgba(0,212,255,0.2);
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 5px;
+      line-height: 1;
+    }
+
+    /* ── Tabs ─────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: var(--card);
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--cyan);
+      color: var(--bg);
+    }
+
+    /* ── Tab Panels ───────────────────────────────────────── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Grid Layout ──────────────────────────────────────── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* ── Card ─────────────────────────────────────────────── */
+    .card {
+      background: rgba(22, 29, 46, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+
+    /* ── Service Row ──────────────────────────────────────── */
+    .svc-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .svc-row:last-child { border-bottom: none; }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .svc-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--heading);
+      width: 145px;
+      flex-shrink: 0;
+    }
+
+    .bar-wrap {
+      flex: 1;
+      background: var(--border);
+      border-radius: 3px;
+      height: 5px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-pct {
+      font-size: 11px;
+      color: var(--muted);
+      width: 38px;
+      text-align: right;
+    }
+
+    /* ── Sparkline Canvas ─────────────────────────────────── */
+    .spark { display: block; }
+
+    /* ── Metric Mini Cards ────────────────────────────────── */
+    .metric-mini-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .metric-mini {
+      background: rgba(10, 14, 26, 0.4);
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex: 1 1 calc(33% - 8px);
+      min-width: 80px;
+    }
+
+    .mini-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+    .mini-val   { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    /* ── Services Deep Dive ───────────────────────────────── */
+    .svc-deep-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .svc-deep-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .svc-deep-card:hover { 
+      transform: scale(1.03);
+      box-shadow: 0 0 15px rgba(0,212,255,0.3); 
+    }
+
+    .svc-deep-card.selected {
+      border-color: var(--cyan);
+      background: var(--border);
+    }
+
+    .svc-deep-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .svc-deep-name { font-size: 12px; font-weight: 700; color: var(--heading); }
+    .metric-row { margin-bottom: 8px; }
+    
+    .metric-row-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .metric-row-lbl { font-size: 10px; color: var(--muted); }
+    .metric-row-val { font-size: 11px; font-weight: 700; }
+
+    /* ── Badge ────────────────────────────────────────────── */
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-radius: 4px;
+      padding: 2px 7px;
+      border: 1px solid;
+    }
+
+    .badge-critical { color: var(--red);   background: #ff3d5a18; border-color: #ff3d5a55; }
+    .badge-warning  { color: var(--amber); background: #ffab0018; border-color: #ffab0055; }
+    .badge-healthy  { color: var(--green); background: #00e67618; border-color: #00e67655; }
+    .badge-resolved { color: var(--muted); background: #4a608018; border-color: #4a608055; }
+    .badge-degraded { color: var(--amber); background: #ffab0018; border-color: #ffab0055; }
+
+    /* ── Alert Rows ───────────────────────────────────────── */
+    .alert-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .alert-row:last-child { border-bottom: none; }
+    .alert-svc  { font-size: 13px; font-weight: 600; color: var(--heading); }
+    .alert-type { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .no-alerts  { text-align: center; padding: 32px 0; color: var(--green); }
+    .no-alerts-icon { font-size: 30px; }
+    .no-alerts-msg  { font-size: 13px; margin-top: 6px; }
+
+    /* ── How AI Works ─────────────────────────────────────── */
+    .ai-step { display: flex; gap: 12px; margin-bottom: 14px; }
+    
+    .ai-step-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: #00d4ff18;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ai-step-title { font-size: 12px; font-weight: 700; color: var(--heading); }
+    .ai-step-desc  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Incidents ────────────────────────────────────────── */
+    .inc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .inc-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inc-row:last-child { border-bottom: none; }
+    
+    .inc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .inc-id    { font-size: 12px; font-weight: 800; color: var(--cyan); }
+    .inc-title { font-size: 13px; font-weight: 600; color: var(--heading); margin-top: 4px; }
+    .inc-meta  { font-size: 11px; color: var(--muted); }
+    
+    .resolve-btn {
+      font-size: 11px; font-weight: 700;
+      padding: 4px 12px; border-radius: 5px; cursor: pointer;
+      border: 1px solid #00e67655;
+      background: #00e67618; color: var(--green);
+      transition: all 0.2s;
+    }
+
+    .resolve-btn:hover { background: #00e67630; }
+    .no-incidents { text-align: center; padding: 40px 0; color: var(--muted); font-size: 13px; }
+
+    /* ── Log Stream ───────────────────────────────────────── */
+    .log-stream {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 22px;
+      max-height: 400px;
+      overflow-y: auto;
+      background: #060911;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .log-line { display: flex; gap: 12px; }
+    .log-time { color: var(--muted); flex-shrink: 0; width: 90px; }
+    .log-level { flex-shrink: 0; width: 52px; font-weight: 700; }
+    .log-svc   { flex-shrink: 0; width: 145px; color: var(--cyan); }
+    .log-msg   { color: var(--text); }
+    .log-info  { color: var(--green); }
+    .log-warn  { color: var(--amber); }
+    .log-error { color: var(--red); }
+
+    /* ── Stack legend strip (Overview) ───────────────────── */
+    .col-stack { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    .footer {
+      margin-top: auto;
+      padding-top: 24px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* ── Scrollbar ────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--surface); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .grid-2   { grid-template-columns: 1fr; }
+      .svc-deep-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .svc-deep-grid { grid-template-columns: 1fr; }
+      .metric-mini { flex: 1 1 calc(50% - 8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-view" id="loginView">
+    <div class="login-card">
+      <div class="login-logo">🚀 ObserveIQ</div>
+      <div class="login-title">AI Monitoring Dashboard</div>
+      <p class="login-subtitle">Secure Access to Observability Platform</p>
+        
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="admin" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="login-btn">Authenticate</button>
+        <div class="login-error" id="loginError">Invalid username or password.</div>
+      </form>
+      
+      <div class="login-hint">
+        Use credentials: <strong>admin</strong> / <strong>password</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-view" id="dashboardView">
+    <div class="header">
+      <div>
+        <div class="logo">⬡ ObserveIQ</div>
+        <div class="page-title">AI-Powered Observability Dashboard</div>
+        <div class="page-sub">Simulating: Healthcare PBM &nbsp;·&nbsp; 6 Microservices &nbsp;·&nbsp; Real-time anomaly detection</div>
+      </div>
+      <div class="header-right">
+        <span class="tick-badge" id="tickBadge">Tick #0 · every 2.5s</span>
+        <button id="pauseBtn" class="btn-action" onclick="togglePause()">⏸ Pause</button>
+        <button id="backBtn" class="btn-action" onclick="goBackToLogin()">↩ Go Back</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Services Healthy</div>
+        <div class="kpi-val" id="kpiHealth" style="color:var(--green)">6/6</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg CPU</div>
+        <div class="kpi-val" id="kpiCpu" style="color:var(--cyan)">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Latency</div>
+        <div class="kpi-val" id="kpiLat" style="color:var(--green)">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total RPS</div>
+        <div class="kpi-val" id="kpiRps" style="color:var(--cyan)">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Open Incidents</div>
+        <div class="kpi-val" id="kpiInc" style="color:var(--green)">0</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn" onclick="window.open('cloud.html','_blank')">
+☁ Cloud Setup
+</button>
+      <button class="tab-btn active" id="tab-btn-overview" onclick="switchTab('overview')">Overview</button>
+      <button class="tab-btn" id="tab-btn-services" onclick="switchTab('services')">Services</button>
+      <button class="tab-btn" id="tab-btn-alerts" onclick="switchTab('alerts')">Alerts</button>
+      <button class="tab-btn" id="tab-btn-incidents" onclick="switchTab('incidents')">Incidents</button>
+      <button class="tab-btn" id="tab-btn-logs" onclick="switchTab('logs')">Logs</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-overview">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Service Health Matrix</div>
+          <div id="healthMatrix"></div>
+        </div>
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-title">CPU Usage</div>
+            <div class="metric-mini-grid" id="cpuMinis"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Latency (p95)</div>
+            <div class="metric-mini-grid" id="latMinis"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Error Rate</div>
+            <div class="metric-mini-grid" id="errMinis"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-services">
+      <div class="card">
+        <div class="card-title">Microservice Deep-Dive — click a card to expand history</div>
+        <div class="svc-deep-grid" id="svcDeepGrid"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-alerts">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🤖 AI Anomaly Detection — Live</div>
+          <div id="alertsList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">How AI Detection Works</div>
+          <div class="ai-step">
+            <div class="ai-step-num">1</div>
+            <div>
+              <div class="ai-step-title">Baseline Learning</div>
+              <div class="ai-step-desc">Collects rolling tick history metrics to learn average normal systems behavior parameters.</div>
+            </div>
+          </div>
+          <div class="ai-step">
+            <div class="ai-step-num">2</div>
+            <div>
+              <div class="ai-step-title">Deviation Detection</div>
+              <div class="ai-step-desc">Current metric vs average. Flags spikes matching anomalous deviation multipliers.</div>
+            </div>
+          </div>
+          <div class="ai-step">
+            <div class="ai-step-num">3</div>
+            <div>
+              <div class="ai-step-title">Severity Classification</div>
+              <div class="ai-step-desc">Warning vs Critical thresholds. Critical anomalies automatically escalate into full system alerts.</div>
+            </div>
+          </div>
+          <div class="ai-step">
+            <div class="ai-step-num">4</div>
+            <div>
+              <div class="ai-step-title">Auto Incident Creation</div>
+              <div class="ai-step-desc">Critical events log active entries in the Incidents view pipeline for operator review.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-incidents">
+      <div class="card">
+        <div class="inc-header">
+          <div class="card-title" style="margin-bottom:0">Incident Management</div>
+          <div style="font-size:12px;color:var(--muted)" id="incSummary">0 open · 0 resolved</div>
+        </div>
+        <div id="incidentsList"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-logs">
+      <div class="card">
+        <div class="card-title">Correlated Log Stream</div>
+        <div class="log-stream" id="logStream"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Student Project · Diploma in Computer Science</span>
+      <span>Concepts: APM · Anomaly Detection · MTTD/MTTR · Incident Management</span>
+    </div>
+  </div>
+
+<script>
+  /* ── Authentication Controls ───────────────────────────── */
+  function handleLogin(event) {
+  event.preventDefault();
+
+  const user = document.getElementById("username");
+  const pass = document.getElementById("password");
+  const errorMsg = document.getElementById("loginError");
+
+  // Change "admin" to "swara" and "password" to "1234"
+  if (user.value === "swara" && pass.value === "1234") {
+    errorMsg.style.display = "none";
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('dashboardView').style.display = 'flex';
+    startSimulation();
+  } else {
+    errorMsg.style.display = "block";
+  }
+}
+
+  function goBackToLogin() {
+    stopSimulation();
+    document.getElementById('dashboardView').style.display = 'none';
+    document.getElementById('loginView').style.display = 'flex';
+  }
+
+  /* ── Simulation Data & Logic ───────────────────────────── */
+  const SERVICES = [
+    'claims-api', 'auth-service', 'pharmacy-gateway',
+    'eligibility-svc', 'notification-svc', 'reporting-api'
+  ];
+
+  let metrics   = [];
+  let history   = [];   
+  let alerts    = [];
+  let incidents = [];
+  let incCount  = 0;
+  let tick      = 0;
+  let paused    = false;
+  let selectedSvc = null;
+  let intervalId  = null;
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function generateMetrics(prev) {
+    return SERVICES.map(name => {
+      const old = prev.find(s => s.name === name) || {};
+      
+      // Introduce an occasional temporary random anomaly chance to keep dashboard interesting
+      const stressFactor = Math.random() > 0.94 ? rand(1.8, 2.5) : 1;
+
+      return {
+        name,
+        cpu:  +clamp((old.cpu  || 30) + rand(-6, 7) * stressFactor,   5,   99).toFixed(1),
+        mem:  +clamp((old.mem  || 45) + rand(-2, 3),  15,   95).toFixed(1),
+        lat:  +clamp((old.lat  || 120) + rand(-25, 30) * stressFactor, 40, 850).toFixed(0),
+        errs: +clamp((old.errs || 0.5) + rand(-0.4, 0.6) * (stressFactor > 1 ? 4 : 1), 0, 18).toFixed(2),
+        rps:  +clamp((old.rps  || 150) + rand(-20, 25),  20, 380).toFixed(0),
+      };
+    });
+  }
+
+  function detectAnomalies(current, hist) {
+    const out = [];
+    current.forEach(svc => {
+      const past = hist.map(h => h.find(s => s.name === svc.name)).filter(Boolean);
+      if (past.length < 3) return;
+      const avg = key => past.reduce((a, s) => a + s[key], 0) / past.length;
+      
+      if (svc.cpu  > avg('cpu')  * 1.5 && svc.cpu  > 65)
+        out.push({ svc: svc.name, type: 'CPU Spike',        val: svc.cpu + '%',       severity: svc.cpu  > 82 ? 'critical' : 'warning' });
+      if (svc.lat  > avg('lat')  * 1.5 && svc.lat  > 280)
+        out.push({ svc: svc.name, type: 'High Latency',     val: svc.lat + 'ms',      severity: svc.lat  > 480 ? 'critical' : 'warning' });
+      if (svc.errs > avg('errs') * 2   && svc.errs > 1.8)
+        out.push({ svc: svc.name, type: 'Error Rate Spike', val: svc.errs + '%',      severity: svc.errs > 4.5 ? 'critical' : 'warning' });
+    });
+    return out;
+  }
+
+  function sparklineSVG(data, color, maxVal) {
+    const W = 80, H = 28;
+    if (!data || data.length < 2) return `<svg width="${W}" height="${H}"></svg>`;
+    const pointsArray = data.slice(-10); // take rolling slice
+    const pts = pointsArray.map((v, i) => {
+      const x = (i / (pointsArray.length - 1)) * W;
+      const y = H - (v / (maxVal || 100)) * H;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    return `<svg width="${W}" height="${H}" class="spark">
+      <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  function barHTML(pct, color) {
+    return `<div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100,pct)}%;background:${color}"></div></div>`;
+  }
+
+  function svcStatus(s) {
+    if (s.cpu > 82 || s.lat > 480 || s.errs > 4.5) return 'critical';
+    if (s.cpu > 65 || s.lat > 280 || s.errs > 1.8) return 'degraded';
+    return 'healthy';
+  }
+  
+  function statusColor(st) {
+    return st === 'critical' ? 'var(--red)' : st === 'degraded' ? 'var(--amber)' : 'var(--green)';
+  }
+  
+  function badgeClass(st) { return 'badge badge-' + st; }
+  
+  function svcHist(name, key) {
+    return history.map(h => { const s = h.find(x => x.name === name); return s ? s[key] : 0; });
+  }
+
+  /* ── Tab Layout Engine Switching ────────────────────────── */
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    
+    document.getElementById('tab-' + tabName).classList.add('active');
+    document.getElementById('tab-btn-' + tabName).classList.add('active');
+    renderTabContent(tabName);
+  }
+
+  function toggleSvc(name) {
+    selectedSvc = (selectedSvc === name) ? null : name;
+    renderServices();
+  }
+
+  function resolveInc(key) {
+    incidents = incidents.map(inc => inc.key === key ? { ...inc, status: 'resolved' } : inc);
+    renderIncidents();
+    renderKPIs();
+  }
+
+  /* ── Rendering Engines ──────────────────────────────────── */
+  function renderOverview() {
+    let matHTML = '';
+    metrics.forEach(svc => {
+      const st = svcStatus(svc);
+      const dc = statusColor(st);
+      const pct = Math.min(100, svc.cpu);
+      const barC = svc.cpu > 80 ? 'var(--red)' : 'var(--cyan)';
+      matHTML += `
+        <div class="svc-row" onclick="switchTab('services')">
+          <div class="dot" style="background:${dc};box-shadow:0 0 6px ${dc}"></div>
+          <div class="svc-name">${svc.name}</div>
+          ${barHTML(pct, barC)}
+          <div class="bar-pct">${svc.cpu}%</div>
+        </div>`;
+    });
+    document.getElementById('healthMatrix').innerHTML = matHTML;
+
+    const minis = (key, color, maxV, unit) => {
+      return metrics.map(svc => {
+        const spark = sparklineSVG(svcHist(svc.name, key), color, maxV);
+        return `<div class="metric-mini">
+          <div class="mini-label">${svc.name.split('-')[0]}</div>
+          ${spark}
+          <div class="mini-val" style="color:${color}">${svc[key]}${unit}</div>
+        </div>`;
+      }).join('');
+    };
+    document.getElementById('cpuMinis').innerHTML = minis('cpu',  'var(--cyan)',  100,  '%');
+    document.getElementById('latMinis').innerHTML = minis('lat',  'var(--amber)', 850, 'ms');
+    document.getElementById('errMinis').innerHTML = minis('errs', 'var(--red)',    18,  '%');
+  }
+
+  function renderServices() {
+    const grid = document.getElementById('svcDeepGrid');
+    if(!grid) return;
+    const html = metrics.map(svc => {
+      const st = svcStatus(svc);
+      const isSelected = selectedSvc === svc.name;
+      const rows = [
+        { lbl:'CPU',        val: svc.cpu  + '%',  color: svc.cpu  > 75 ? 'var(--red)' : 'var(--cyan)',  bar: svc.cpu },
+        { lbl:'Memory',     val: svc.mem  + '%',  color: svc.mem  > 80 ? 'var(--amber)': 'var(--green)', bar: svc.mem },
+        { lbl:'Latency',    val: svc.lat  + 'ms', color: svc.lat  > 400? 'var(--red)' : 'var(--text)',  bar: Math.min(100, svc.lat/8) },
+        { lbl:'Error Rate', val: svc.errs + '%',  color: svc.errs > 3  ? 'var(--red)' : 'var(--muted)', bar: Math.min(100, svc.errs*5) },
+        { lbl:'RPS',        val: svc.rps,          color: 'var(--cyan)',                                  bar: Math.min(100, svc.rps/3.8) },
+      ].map(m => `
+        <div class="metric-row">
+          <div class="metric-row-top">
+            <span class="metric-row-lbl">${m.lbl}</span>
+            <span class="metric-row-val" style="color:${m.color}">${m.val}</span>
+          </div>
+          ${barHTML(m.bar, m.color)}
+        </div>`).join('');
+
+      const sc = statusColor(st);
+      const histHTML = isSelected
+        ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+             <div style="font-size:10px;color:var(--muted);margin-bottom:4px">CPU Trace History</div>
+             ${sparklineSVG(svcHist(svc.name,'cpu'), sc, 100)}
+           </div>` : '';
+
+      return `<div class="svc-deep-card${isSelected?' selected':''}" onclick="toggleSvc('${svc.name}')">
+        <div class="svc-deep-header">
+          <span class="svc-deep-name">${svc.name}</span>
+          <span class="${badgeClass(st)}">${st}</span>
+        </div>
+        ${rows}
+        ${histHTML}
+      </div>`;
+    }).join('');
+    grid.innerHTML = html;
+  }
+
+  function renderAlerts() {
+    const el = document.getElementById('alertsList');
+    if(!el) return;
+    if (alerts.length === 0) {
+      el.innerHTML = `<div class="no-alerts"><div class="no-alerts-icon">✓</div><div class="no-alerts-msg">All metrics within normal baselines</div></div>`;
+    } else {
+      el.innerHTML = alerts.map(a => `
+        <div class="alert-row">
+          <div>
+            <div class="alert-svc">${a.svc}</div>
+            <div class="alert-type">${a.type} · ${a.val}</div>
+          </div>
+          <span class="${badgeClass(a.severity)}">${a.severity}</span>
+        </div>`).join('');
+    }
+  }
+
+  function renderIncidents() {
+    const openCount = incidents.filter(i => i.status === 'open').length;
+    const resCount  = incidents.filter(i => i.status === 'resolved').length;
+    const summaryEl = document.getElementById('incSummary');
+    if(summaryEl) summaryEl.textContent = `${openCount} open · ${resCount} resolved`;
+
+    const el = document.getElementById('incidentsList');
+    if(!el) return;
+    if (incidents.length === 0) {
+      el.innerHTML = `<div class="no-incidents">No active issues detected yet.</div>`;
+      return;
+    }
+    el.innerHTML = incidents.map(inc => {
+      const resolveBtn = inc.status === 'open' ? `<button class="resolve-btn" onclick="event.stopPropagation(); resolveInc('${inc.key}')">Resolve</button>` : '';
+      const bClass = inc.status === 'open' ? 'badge-critical' : 'badge-resolved';
+      return `<div class="inc-row">
+        <div class="inc-top">
+          <div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="inc-id">${inc.id}</span>
+              <span class="badge ${bClass}">${inc.status}</span>
+            </div>
+            <div class="inc-title">${inc.type} on ${inc.svc}</div>
+            <div class="inc-meta">Value: ${inc.val} · Detected: ${inc.time}</div>
+          </div>
+          ${resolveBtn}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderLogs() {
+    const levels = [
+      { l: 'INFO',  cls: 'log-info',  msgs: ['Request processed successfully', 'Cache hit for configuration data', 'Health check route queried', 'Session token validation active'] },
+      { l: 'INFO',  cls: 'log-info',  msgs: ['Database transaction completed in 12ms', 'API RPS values normalized', 'Worker thread state: IDLE'] },
+      { l: 'WARN',  cls: 'log-warn',  msgs: ['Network socket reuse near soft limits', 'Downstream connection timeout retry logged'] },
+      { l: 'ERROR', cls: 'log-error', msgs: ['API Gateway error response code parsed', 'Downstream platform socket failure mapped'] },
+    ];
+    const lines = [];
+    for (let i = 0; i < 22; i++) {
+      const svc = SERVICES[(tick + i) % SERVICES.length];
+      const lvl = Math.floor(rand(0, 4.3)); 
+      const row = levels[lvl > 3 ? 3 : lvl];
+      const msg = row.msgs[i % row.msgs.length];
+      const t   = new Date(Date.now() - i * 900).toISOString().slice(11, 23);
+      const op  = Math.max(0.15, 1 - i * 0.045);
+      lines.push(`<div class="log-line" style="opacity:${op.toFixed(2)}">
+        <span class="log-time">${t}</span>
+        <span class="log-level ${row.cls}">[${row.l}]</span>
+        <span class="log-svc">${svc}</span>
+        <span class="log-msg">${msg}</span>
+      </div>`);
+    }
+    const streamEl = document.getElementById('logStream');
+    if(streamEl) streamEl.innerHTML = lines.join('');
+  }
+
+  function renderKPIs() {
+    if (metrics.length === 0) return;
+    const avgCpu = (metrics.reduce((a,s)=>a+s.cpu,0)/metrics.length).toFixed(1);
+    const avgLat = (metrics.reduce((a,s)=>a+s.lat,0)/metrics.length).toFixed(0);
+    const totalRps = metrics.reduce((a,s)=>a+s.rps,0);
+    const healthy  = metrics.filter(s=>s.cpu<65&&s.lat<280&&s.errs<1.8).length;
+    const openInc  = incidents.filter(i=>i.status==='open').length;
+
+    const $h = document.getElementById('kpiHealth');
+    if($h) {
+      $h.textContent = `${healthy}/${SERVICES.length}`;
+      $h.style.color = healthy === SERVICES.length ? 'var(--green)' : 'var(--amber)';
+    }
+
+    const $c = document.getElementById('kpiCpu');
+    if($c) {
+      $c.textContent = avgCpu + '%';
+      $c.style.color = avgCpu > 65 ? 'var(--red)' : 'var(--cyan)';
+    }
+
+    const $l = document.getElementById('kpiLat');
+    if($l) {
+      $l.textContent = avgLat + 'ms';
+      $l.style.color = avgLat > 400 ? 'var(--red)' : avgLat > 250 ? 'var(--amber)' : 'var(--green)';
+    }
+
+    const $r = document.getElementById('kpiRps');
+    if($r) $r.textContent = totalRps;
+
+    const $i = document.getElementById('kpiInc');
+    if($i) {
+      $i.textContent = openInc;
+      $i.style.color = openInc > 0 ? 'var(--red)' : 'var(--green)';
+    }
+  }
+
+  function renderTabContent(tab) {
+    if (tab === 'overview') renderOverview();
+    if (tab === 'services') renderServices();
+    if (tab === 'alerts') renderAlerts();
+    if (tab === 'incidents') renderIncidents();
+    if (tab === 'logs') renderLogs();
+  }
+
+  /* ── System Loops Execution ───────────────────────────────── */
+  function update() {
+    if (paused) return;
+    tick++;
+    
+    const badge = document.getElementById('tickBadge');
+    if(badge) badge.textContent = `Tick #${tick} · every 2.5s`;
+    
+    // Engine Pipeline Step
+    metrics = generateMetrics(metrics);
+    history.push(JSON.parse(JSON.stringify(metrics)));
+    if (history.length > 25) history.shift(); 
+    
+    alerts = detectAnomalies(metrics, history);
+    
+    // Auto Incident Creator Step
+    alerts.forEach(al => {
+      if (al.severity === 'critical') {
+        const structuralMatch = incidents.find(i => i.svc === al.svc && i.type === al.type && i.status === 'open');
+        if (!structuralMatch) {
+          incCount++;
+          const tStr = new Date().toISOString().slice(11, 19);
+          incidents.unshift({
+            key: 'inc_' + incCount + '_' + tick,
+            id: 'INC-' + String(incCount).padStart(4, '0'),
+            svc: al.svc,
+            type: al.type,
+            val: al.val,
+            time: tStr,
+            status: 'open'
+          });
+        }
+      }
+    });
+
+    renderKPIs();
+    
+    // Dynamically look up active panel layout view to optimize drawing engine cycles
+    const openPanel = document.querySelector('.tab-panel.active');
+    if (openPanel) {
+      const activeId = openPanel.id.replace('tab-', '');
+      renderTabContent(activeId);
+    }
+  }
+
+  function togglePause() {
+    paused = !paused;
+    const btn = document.getElementById('pauseBtn');
+    if (paused) {
+      btn.textContent = '▶ Resume';
+      btn.classList.add('paused');
+    } else {
+      btn.textContent = '⏸ Pause';
+      btn.classList.remove('paused');
+    }
+  }
+
+  function startSimulation() {
+    // Generate base parameters arrays
+    metrics = generateMetrics([]);
+    history.push(JSON.parse(JSON.stringify(metrics)));
+    
+    update(); 
+    intervalId = setInterval(update, 2500);
+  }
+
+  function stopSimulation() {
+    if(intervalId) clearInterval(intervalId);
+    tick = 0;
+    history = [];
+    alerts = [];
+    incidents = [];
+    paused = false;
+    const btn = document.getElementById('pauseBtn');
+    if(btn) { btn.textContent = '⏸ Pause'; btn.classList.remove('paused'); }
+  }
+</script>
+</body>
+</html>

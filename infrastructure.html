@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Infrastructure Setup</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+color:white;
+}
+
+header{
+background:#111827;
+padding:20px;
+text-align:center;
+font-size:30px;
+font-weight:bold;
+}
+
+.container{
+padding:20px;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+margin-top:20px;
+}
+
+.card{
+background:white;
+color:black;
+padding:20px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,.3);
+}
+
+.card h2{
+margin-bottom:10px;
+}
+
+.status{
+font-weight:bold;
+font-size:18px;
+margin-top:10px;
+}
+
+form{
+background:white;
+color:black;
+padding:20px;
+border-radius:15px;
+margin-top:30px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:10px;
+margin-bottom:15px;
+}
+
+button{
+background:#22c55e;
+color:white;
+border:none;
+padding:12px 25px;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{
+background:#16a34a;
+}
+
+.progress{
+width:100%;
+height:30px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin-top:20px;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:limegreen;
+transition:2s;
+}
+
+.logs{
+background:black;
+padding:20px;
+margin-top:20px;
+border-radius:10px;
+min-height:180px;
+font-family:monospace;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+background:white;
+color:black;
+}
+
+th,td{
+padding:12px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+footer{
+text-align:center;
+padding:20px;
+margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+☁ Cloud Infrastructure Setup Dashboard
+</header>
+
+<div class="container">
+
+<div class="cards">
+
+<div class="card">
+<h2>AWS / Azure / GCP</h2>
+<p>Cloud Environment</p>
+<div class="status" id="cloud">⏳ Pending</div>
+</div>
+
+<div class="card">
+<h2>Virtual Machine</h2>
+<p>Ubuntu Linux Server</p>
+<div class="status" id="vm">⏳ Pending</div>
+</div>
+
+<div class="card">
+<h2>Network Security</h2>
+<p>Ports 22, 80, 443</p>
+<div class="status" id="security">⏳ Pending</div>
+</div>
+
+<div class="card">
+<h2>Datadog Agent</h2>
+<p>Monitoring Service</p>
+<div class="status" id="datadog">⏳ Pending</div>
+</div>
+
+</div>
+
+<form>
+<h2>Infrastructure Configuration</h2>
+
+<label>Cloud Provider</label>
+<select>
+<option>AWS</option>
+<option>Azure</option>
+<option>GCP</option>
+</select>
+
+<label>VM Name</label>
+<input type="text" value="Ubuntu-Server">
+
+<label>Operating System</label>
+<input type="text" value="Ubuntu 22.04">
+
+<button type="button" onclick="deploy()">
+Deploy Infrastructure
+</button>
+</form>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="logs" id="logs">
+Waiting for deployment...
+</div>
+
+<table>
+<tr>
+<th>Service</th>
+<th>Status</th>
+</tr>
+
+<tr>
+<td>Cloud Setup</td>
+<td id="s1">Pending</td>
+</tr>
+
+<tr>
+<td>VM Configuration</td>
+<td id="s2">Pending</td>
+</tr>
+
+<tr>
+<td>Security Setup</td>
+<td id="s3">Pending</td>
+</tr>
+
+<tr>
+<td>Datadog Agent</td>
+<td id="s4">Pending</td>
+</tr>
+</table>
+
+</div>
+
+<footer>
+Module 1 - Infrastructure Setup Project
+</footer>
+
+<script>
+
+function deploy(){
+
+let log=document.getElementById("logs");
+let bar=document.getElementById("bar");
+
+log.innerHTML="🚀 Starting Deployment...";
+
+setTimeout(()=>{
+document.getElementById("cloud").innerHTML="✅ Connected";
+document.getElementById("s1").innerHTML="Completed";
+bar.style.width="25%";
+log.innerHTML+="<br>☁ Cloud Environment Setup Complete";
+},1000);
+
+setTimeout(()=>{
+document.getElementById("vm").innerHTML="🟢 Running";
+document.getElementById("s2").innerHTML="Completed";
+bar.style.width="50%";
+log.innerHTML+="<br>🖥 Virtual Machine Configured";
+},2000);
+
+setTimeout(()=>{
+document.getElementById("security").innerHTML="🔒 Secured";
+document.getElementById("s3").innerHTML="Completed";
+bar.style.width="75%";
+log.innerHTML+="<br>🔐 Network Security Applied";
+},3000);
+
+setTimeout(()=>{
+document.getElementById("datadog").innerHTML="📊 Active";
+document.getElementById("s4").innerHTML="Completed";
+bar.style.width="100%";
+log.innerHTML+="<br>📈 Datadog Agent Installed";
+},4000);
+
+setTimeout(()=>{
+log.innerHTML+="<br><br>🎉 Infrastructure Setup Successfully Completed!";
+},4500);
+
+}
+
+</script>
+
+</body>
+</html>
